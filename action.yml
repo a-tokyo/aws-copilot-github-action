@@ -6,6 +6,9 @@ inputs:
     required: true
     description: "command"
     default: "install"
+  version:
+    required: false
+    description: "AWS Copilot CLI version (e.g., v1.33.0). If not specified, the latest version will be installed."
   app:
     required: false
     description: "application name"

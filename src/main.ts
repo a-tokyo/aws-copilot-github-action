@@ -34,15 +34,39 @@ async function processCommand(command: string): Promise<void> {
 }
 
 /**
+ * Get the platform and architecture suffix for the Copilot CLI binary
+ */
+function getPlatformSuffix(): string {
+  const platform = os.platform()
+  const arch = os.arch()
+
+  core.info(`Detected platform: ${platform}, architecture: ${arch}`)
+
+  // Map Node.js architecture names to Copilot CLI binary names
+  let archSuffix = ''
+
+  // Copilot CLI uses 'arm64' suffix for ARM architectures
+  if (arch === 'arm64' || arch === 'aarch64') {
+    archSuffix = '-arm64'
+  }
+  // For x64/amd64, no suffix is needed (default)
+  else if (arch === 'x64' || arch === 'x86_64') {
+    archSuffix = ''
+  }
+
+  return `${platform}${archSuffix}`
+}
+
+/**
  * Install the AWS Copilot CLI
  */
 async function install(): Promise<void> {
   core.info('Installing AWS Copilot...')
 
   const version = core.getInput('version') || (await getLatestVersion())
+  const platformSuffix = getPlatformSuffix()
 
-  const platform = os.platform()
-  const packageUrl = `https://github.com/aws/copilot-cli/releases/download/${version}/copilot-${platform}-${version}`
+  const packageUrl = `https://github.com/aws/copilot-cli/releases/download/${version}/copilot-${platformSuffix}-${version}`
 
   core.info(`Downloading AWS Copilot CLI from ${packageUrl}`)
 

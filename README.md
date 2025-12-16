@@ -2,6 +2,14 @@
 
 This repo contains the github actions for installing [AWS Copilot cli](https://github.com/aws/copilot-cli) and deploying app. The AWS Copilot CLI is a tool for developers to build, release and operate production ready containerized applications on AWS App Runner, Amazon ECS, and AWS Fargate.
 
+## Features
+
+- ✅ Automatic installation of AWS Copilot CLI
+- ✅ Support for multiple architectures (x64 and ARM64)
+- ✅ Automatic version detection or specify a custom version
+- ✅ Built-in caching for faster workflow runs
+- ✅ Deploy applications directly from GitHub Actions
+
 ## Usage
 
 1. To install copilot-cli in your github actions.
@@ -9,6 +17,27 @@ This repo contains the github actions for installing [AWS Copilot cli](https://g
 ```
   build:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: arn:aws:iam::111111111111:role/my-github-actions-role-test
+          aws-region: us-east-1
+      - uses: ksivamuthu/aws-copilot-github-action@v0.0.8
+        with:
+          command: install
+      - run: |
+          copilot --version
+```
+
+### ARM64 Support
+
+The action automatically detects the runner architecture and downloads the appropriate binary. It works seamlessly on both x64 and ARM64 runners:
+
+```yaml
+  build:
+    runs-on: ubicloud-standard-2-arm  # ARM64 runner
     steps:
       - uses: actions/checkout@v2
       - name: Configure AWS credentials
